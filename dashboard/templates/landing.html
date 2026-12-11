@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VESTIGE — Mobile Interaction Forensics</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/vestige.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/vestige.css') }}">
+</head>
+<body class="page-scroll" data-csrf="{{ csrf_token }}" data-version="{{ version }}">
+  <header class="topbar" role="navigation" aria-label="Primary navigation">
+    <a href="/" class="brand-lockup brand-link" title="VESTIGE Home">
+      <img src="{{ url_for('static', filename='icons/vestige.svg') }}" alt="VESTIGE">
+      <span class="brand-wordmark">VESTIGE</span>
+    </a>
+    <nav class="mode-nav" aria-label="Mode selection">
+      <a href="/" class="mode-link active">Home</a>
+      <a href="/explore" class="mode-link">Explore Mode</a>
+      <a href="/investigator" class="mode-link">Investigator Mode</a>
+      <a href="/about" class="mode-link">About VESTIGE</a>
+    </nav>
+    <div class="topbar-right">
+      <span class="local-indicator" title="Runs locally on loopback; zero cloud dependencies">
+        <span class="local-dot"></span>
+        <span>127.0.0.1 · Local Workstation</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="landing-main">
+    <section class="landing-hero">
+      <div class="landing-eyebrow mono-xs">VESTIGE · MOBILE INTERACTION FORENSICS · v{{ version }}</div>
+      <h1 class="landing-headline">Every interaction leaves a trace.</h1>
+      <p class="landing-lead">
+        Explore how everyday mobile activity becomes digital evidence, and discover how investigators reconstruct what happened.
+      </p>
+      <div class="landing-scope-note">
+        <strong>Controlled Research Simulator:</strong> VESTIGE is an educational hardware and software mobile interaction simulator built around an ESP32-S3 touchscreen device and a local forensic workstation. It does <strong>not</strong> extract historical touch interactions from commercial Android or iOS smartphones.
+      </div>
+    </section>
+
+    <section class="mode-grid" aria-label="Choose an experience">
+      <article class="mode-card">
+        <div class="mode-card-head">
+          <span class="badge badge-info">No Forensic Background Required</span>
+          <h2>Explore Mode</h2>
+        </div>
+        <p class="mode-card-desc">
+          An interactive, guided walkthrough showing how taps, swipes, and deletions become structured digital traces — and how forensic examiners check whether evidence can be trusted.
+        </p>
+        <ul class="mode-list">
+          <li>Interact directly with a virtual 240×320 handset (Messages, Gallery, Contacts, Notes).</li>
+          <li>Watch plain-English forensic explanations update live alongside genuine SHA-256 hashes.</li>
+          <li>Complete five hands-on guided investigations, including deletion trails, replay, tampering checks, and touch heatmaps.</li>
+          <li>Completely isolated from real investigation cases and physical acquisitions.</li>
+        </ul>
+        <div class="mode-card-foot">
+          <a href="/explore" class="btn btn-primary">Launch Explore Mode</a>
+          <span class="mono-xs muted">5 guided experiences · Isolated sandbox</span>
+        </div>
+      </article>
+
+      <article class="mode-card">
+        <div class="mode-card-head">
+          <span class="badge badge-verified">Postgraduate Forensic Workstation</span>
+          <h2>Investigator Mode</h2>
+        </div>
+        <p class="mode-card-desc">
+          The full evidence-first examination environment for acquiring, preserving, verifying, reconstructing, and reporting mobile interaction evidence from physical ESP32-S3 hardware or validation datasets.
+        </p>
+        <ul class="mode-list">
+          <li>Case management, read-only original preservation, and SQLite audit-logged chain of custody.</li>
+          <li>USB serial (VSP/1) logical acquisition from ESP32-S3 LittleFS, live monitoring, and hybrid reconciliation.</li>
+          <li>Multi-track timeline, interaction replay, 240×320 touch heatmaps, anomaly rules, and Tampering Laboratory.</li>
+          <li>Print-ready Parchment &amp; Burgundy ReportLab PDF forensic examination reports.</li>
+        </ul>
+        <div class="mode-card-foot">
+          <a href="/investigator" class="btn btn-primary">Open Investigator Workstation</a>
+          <span class="mono-xs muted">{{ case_count }} case(s) · {{ scenario_count }} synthetic scenarios · Device: {{ device_mode }}</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="landing-facts">
+      <div class="fact-item">
+        <h3>Real Cryptography, Never Fabricated</h3>
+        <p>Both modes run the exact same deterministic <span class="mono-xs">VESTIGE-EVT/1</span> canonical byte serialization and SHA-256 hash-chain verification engine.</p>
+      </div>
+      <div class="fact-item">
+        <h3>Hybrid LittleFS + Laptop Storage</h3>
+        <p>Physical interactions persist to ESP32-S3 internal LittleFS flash (~1.44 MB) with optional live laptop streaming and reconciliation; microSD is deferred.</p>
+      </div>
+      <div class="fact-item">
+        <h3>Strict Provenance &amp; Honesty</h3>
+        <p>Simulated, synthetic, live-streamed, and formally acquired evidence are always separated and clearly labelled. <a href="/about" class="text-link">Read About VESTIGE →</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="statusbar" role="status">
+    <span class="statusbar-item">VESTIGE Mobile Interaction Forensics</span>
+    <span class="statusbar-item">Offline Local Architecture</span>
+    <span class="statusbar-right">
+      <span class="statusbar-item">Device: {{ device_mode|capitalize }}</span>
+      <span class="statusbar-item">Cases: {{ case_count }}</span>
+    </span>
+  </footer>
+</body>
+</html>

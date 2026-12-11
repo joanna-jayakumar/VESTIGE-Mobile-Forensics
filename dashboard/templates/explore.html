@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Explore Mode — VESTIGE Mobile Interaction Forensics</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/vestige.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/vestige.css') }}">
+</head>
+<body class="page-scroll" data-csrf="{{ csrf_token }}" data-version="{{ version }}">
+  <header class="topbar" role="navigation" aria-label="Primary navigation">
+    <a href="/" class="brand-lockup brand-link" title="VESTIGE Home">
+      <img src="{{ url_for('static', filename='icons/vestige.svg') }}" alt="VESTIGE">
+      <span class="brand-wordmark">VESTIGE</span>
+    </a>
+    <nav class="mode-nav" aria-label="Mode selection">
+      <a href="/" class="mode-link">Home</a>
+      <a href="/explore" class="mode-link active">Explore Mode</a>
+      <a href="/investigator" class="mode-link">Investigator Mode</a>
+      <a href="/about" class="mode-link">About VESTIGE</a>
+    </nav>
+    <div class="topbar-right">
+      <span class="local-indicator"><span class="local-dot"></span><span>127.0.0.1 · Local Workstation</span></span>
+    </div>
+  </header>
+
+  <div class="synthetic-banner" role="note">
+    <strong>SIMULATED EDUCATIONAL SANDBOX</strong>
+    <span>Explore Mode uses real VESTIGE SHA-256 hashing and verification on simulated virtual interactions. It is completely isolated from Investigator Mode cases and physical ESP32-S3 acquisitions.</span>
+  </div>
+
+  <main class="explore-main">
+    <section class="explore-progress-bar" aria-label="Guided experiences progress" id="expProgressBar"></section>
+    <section id="exploreStage"></section>
+  </main>
+
+  <footer class="statusbar" role="status">
+    <span class="statusbar-item" id="exStSession">Virtual Session: —</span>
+    <span class="statusbar-item" id="exStEvents">Recorded Events: 0</span>
+    <span class="statusbar-item" id="exStIntegrity">Hash Chain: —</span>
+    <span class="statusbar-right">
+      <span class="statusbar-item">Provenance: Simulated (Isolated)</span>
+      <a href="/investigator" style="color:var(--bar-muted);text-decoration:none;">Switch to Investigator Mode →</a>
+    </span>
+  </footer>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='vendor/plotly.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/phone.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/explore.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VESTIGE — Mobile Interaction Forensics</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/vestige.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/vestige.css') }}">
+</head>
+<body data-csrf="{{ csrf_token }}" data-version="{{ version }}">
+  <div class="app-shell">
+    <!-- Top espresso application bar -->
+    <header class="topbar" role="menubar" aria-label="Application menu">
+      <a href="/" class="brand-lockup brand-link" title="Return to VESTIGE Landing Page">
+        <img src="{{ url_for('static', filename='icons/vestige.svg') }}" alt="VESTIGE">
+        <span class="brand-wordmark">VESTIGE</span>
+      </a>
+
+      <nav class="menubar" id="menubar">
+        <div class="menu-group">
+          <button class="menu-trigger" type="button" data-menu="file">File</button>
+          <div class="menu-dropdown" role="menu">
+            <button class="menu-item" type="button" data-action="modal-new-case">New Case…</button>
+            <button class="menu-item" type="button" data-action="modal-acquire">Acquire / Import Evidence…</button>
+            <div class="menu-sep"></div>
+            <button class="menu-item" type="button" data-action="export-csv">Export Active Evidence (CSV)</button>
+            <button class="menu-item" type="button" data-action="nav-reports">Generate PDF Report…</button>
+          </div>
+        </div>
+        <div class="menu-group">
+          <button class="menu-trigger" type="button" data-menu="case">Case</button>
+          <div class="menu-dropdown" role="menu">
+            <button class="menu-item" type="button" data-action="modal-new-case">Create Case…</button>
+            <button class="menu-item" type="button" data-action="nav-summary">Case Summary</button>
+            <button class="menu-item" type="button" data-action="nav-notes">Investigator Notes</button>
+            <button class="menu-item" type="button" data-action="nav-custody">Chain of Custody</button>
+          </div>
+        </div>
+        <div class="menu-group">
+          <button class="menu-trigger" type="button" data-menu="evidence">Evidence</button>
+          <div class="menu-dropdown" role="menu">
+            <button class="menu-item" type="button" data-action="modal-acquire">Import Files / Synthetic Scenario…</button>
+            <button class="menu-item" type="button" data-action="nav-device">Device Acquisition / Live Monitor</button>
+            <div class="menu-sep"></div>
+            <button class="menu-item" type="button" data-action="nav-integrity">Integrity Verification</button>
+            <button class="menu-item" type="button" data-action="nav-deleted">Deleted Activity Reconstruction</button>
+          </div>
+        </div>
+        <div class="menu-group">
+          <button class="menu-trigger" type="button" data-menu="view">View</button>
+          <div class="menu-dropdown" role="menu">
+            <button class="menu-item" type="button" data-action="toggle-sidebar">Toggle Case Explorer</button>
+            <div class="menu-sep"></div>
+            <button class="menu-item" type="button" data-action="nav-explorer">Activity Records (Explorer)</button>
+            <button class="menu-item" type="button" data-action="nav-timeline">Timeline Reconstruction</button>
+            <button class="menu-item" type="button" data-action="nav-replay">Interaction Replay</button>
+            <button class="menu-item" type="button" data-action="nav-touch">Touch &amp; Gesture Analysis</button>
+            <button class="menu-item" type="button" data-action="nav-anomalies">Anomaly Analysis</button>
+          </div>
+        </div>
+        <div class="menu-group">
+          <button class="menu-trigger" type="button" data-menu="tools">Tools</button>
+          <div class="menu-dropdown" role="menu">
+            <button class="menu-item" type="button" data-action="nav-lab">Tampering Laboratory</button>
+            <button class="menu-item" type="button" data-action="nav-scenarios">Guided Investigation Scenarios</button>
+            <button class="menu-item" type="button" data-action="nav-device">Serial / Simulated Device Monitor</button>
+          </div>
+        </div>
+        <div class="menu-group">
+          <button class="menu-trigger" type="button" data-menu="help">Help</button>
+          <div class="menu-dropdown" role="menu">
+            <button class="menu-item" type="button" data-action="modal-schema">Evidence Schema Reference</button>
+            <button class="menu-item" type="button" data-action="modal-about">About VESTIGE</button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="topbar-right">
+        <nav class="mode-switch-compact" aria-label="Switch mode">
+          <a href="/">Home</a>
+          <a href="/explore">Explore Mode</a>
+          <a href="/investigator" class="active">Investigator</a>
+          <a href="/about">About</a>
+        </nav>
+        <span class="local-indicator" title="Local workstation bound to loopback only">
+          <span class="local-dot"></span>
+          <span>127.0.0.1 · Local Workstation</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Case context toolbar -->
+    <div class="context-bar" id="contextBar">
+      <div class="ctx-field">
+        <button class="btn btn-sm btn-icon" id="btnToggleSidebar" type="button" title="Toggle Case Explorer">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><line x1="6" y1="2.5" x2="6" y2="13.5"/></svg>
+        </button>
+        <span class="ctx-label">Case</span>
+        <select id="ctxCaseSelect" aria-label="Active case"></select>
+      </div>
+      <div class="ctx-sep"></div>
+      <div class="ctx-field">
+        <span class="ctx-label">Evidence</span>
+        <select id="ctxEvidenceSelect" aria-label="Active evidence"></select>
+        <span id="ctxSyntheticBadge" class="badge badge-warning hidden">Synthetic</span>
+      </div>
+      <div class="ctx-sep"></div>
+      <div class="ctx-field">
+        <span class="ctx-label">View</span>
+        <span id="ctxViewLabel" style="font-weight:600; font-size:12.5px;">Activity Records</span>
+      </div>
+      <div class="ctx-actions">
+        <button class="btn btn-sm" id="btnNewCase" type="button">New Case</button>
+        <button class="btn btn-sm btn-primary" id="btnAcquire" type="button">Acquire Evidence</button>
+      </div>
+    </div>
+
+    <!-- Main workstation body -->
+    <div class="workstation-body">
+      <aside class="sidebar" id="sidebar" aria-label="Case explorer">
+        <div class="sidebar-head">
+          <span>Case Explorer</span>
+          <span class="mono-xs muted" id="sidebarCaseId">—</span>
+        </div>
+        <div class="tree-scroll" id="caseTree"></div>
+      </aside>
+      <div class="sidebar-resizer" id="sidebarResizer" title="Drag to resize explorer"></div>
+
+      <main class="workspace-main">
+        <div class="synthetic-banner hidden" id="syntheticBanner">
+          <strong>SYNTHETIC DEMONSTRATION EVIDENCE</strong>
+          <span>This dataset was generated for academic validation and training, not captured from physical hardware.</span>
+        </div>
+        <div class="view-container" id="viewContainer"></div>
+      </main>
+    </div>
+
+    <!-- Bottom espresso status bar -->
+    <footer class="statusbar" id="statusBar" role="status">
+      <span class="statusbar-item" id="stLoaded">Evidence: Not loaded</span>
+      <span class="statusbar-item" id="stSource">Source: —</span>
+      <span class="statusbar-item" id="stSelected">Selected: 0 / 0</span>
+      <span class="statusbar-item" id="stIntegrity">Integrity: —</span>
+      <span class="statusbar-right">
+        <span class="statusbar-item" id="stDevice">Device: Disconnected</span>
+        <span class="statusbar-item" id="stReadOnly">Originals: Read-only</span>
+        <span class="statusbar-item">TZ: UTC</span>
+      </span>
+    </footer>
+  </div>
+
+  <!-- Modal host -->
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal" id="modalBox">
+      <div class="modal-head">
+        <h3 id="modalTitle">Dialog</h3>
+        <button class="btn btn-xs" id="modalClose" type="button" aria-label="Close">Close</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='vendor/plotly.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/phone.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

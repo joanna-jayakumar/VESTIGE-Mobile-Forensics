@@ -1,0 +1,64 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets.json
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+
+# Local forensic evidence and reports
+/evidence/
+/reports/
+
+# Arduino & C++ build artifacts
+build/
+*.bin
+*.elf
+*.hex
+*.map
+*.o
+*.exe
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+temp/
+backups/
+
+# IDE and development settings
+.vscode/
+.idea/
+.antigravity/
+.gemini/
+
+# Operating system files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Large video files
+*.mp4
+*.mov
+*.avi

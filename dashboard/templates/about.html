@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About VESTIGE — Mobile Interaction Forensics</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/vestige.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/vestige.css') }}">
+</head>
+<body class="page-scroll" data-csrf="{{ csrf_token }}" data-version="{{ version }}">
+  <header class="topbar" role="navigation" aria-label="Primary navigation">
+    <a href="/" class="brand-lockup brand-link" title="VESTIGE Home">
+      <img src="{{ url_for('static', filename='icons/vestige.svg') }}" alt="VESTIGE">
+      <span class="brand-wordmark">VESTIGE</span>
+    </a>
+    <nav class="mode-nav" aria-label="Mode selection">
+      <a href="/" class="mode-link">Home</a>
+      <a href="/explore" class="mode-link">Explore Mode</a>
+      <a href="/investigator" class="mode-link">Investigator Mode</a>
+      <a href="/about" class="mode-link active">About VESTIGE</a>
+    </nav>
+    <div class="topbar-right">
+      <span class="local-indicator"><span class="local-dot"></span><span>127.0.0.1 · Local Workstation</span></span>
+    </div>
+  </header>
+
+  <main class="about-main">
+    <div class="about-head">
+      <div>
+        <div class="landing-eyebrow mono-xs">PROJECT DOCUMENTATION · v{{ version }}</div>
+        <h1 class="about-title">About VESTIGE</h1>
+        <p class="muted" style="margin:4px 0 0;">Mobile Interaction Forensics — <em>Every interaction leaves a trace.</em></p>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <a href="/explore" class="btn btn-sm">Explore Mode</a>
+        <a href="/investigator" class="btn btn-sm btn-primary">Investigator Mode</a>
+      </div>
+    </div>
+
+    <div class="about-grid">
+      <section class="panel about-card">
+        <div class="panel-header"><h2 class="panel-title">1. Project Purpose</h2></div>
+        <div class="about-body">
+          <p>VESTIGE is a postgraduate digital forensics hardware and software prototype demonstrating how user screen interactions on a mobile-style device generate structured interaction traces, how those traces are cryptographically chained and preserved, and how examiners reconstruct timelines, screens, and deletion events.</p>
+          <p>It serves both non-technical learners (<strong>Explore Mode</strong>) and forensic investigators (<strong>Investigator Mode</strong>) within one offline local platform.</p>
+        </div>
+      </section>
+
+      <section class="panel about-card">
+        <div class="panel-header"><h2 class="panel-title">2. Physical &amp; Virtual Simulator Architecture</h2></div>
+        <div class="about-body">
+          <p><strong>Physical Handset:</strong> YD-ESP32-S3 (N16R8, 16 MB flash, 8 MB PSRAM) wired over shared SPI (<span class="mono-xs">SCK=12, MISO=13, MOSI=11</span>) to a 2.8-inch 240×320 ILI9341 TFT (<span class="mono-xs">CS=10, DC=9, RST=14</span>, 10 MHz) and HR2046/XPT2046 resistive touchscreen (<span class="mono-xs">T_CS=15</span>, polling), communicating over CH343 USB serial (<span class="mono-xs">115200</span> baud, <span class="mono-xs">VSP/1</span>).</p>
+          <p><strong>Virtual Handset:</strong> Explore Mode reuses the same 240×320 screen definitions, Schema v1.0 format, and SHA-256 hash-chaining backend in an isolated sandbox.</p>
+        </div>
+      </section>
+
+      <section class="panel about-card">
+        <div class="panel-header"><h2 class="panel-title">3. Evidence Generation</h2></div>
+        <div class="about-body">
+          <p>Every interaction produces append-oriented JSON Lines (<span class="mono-xs">.jsonl</span>) records conforming to Schema v1.0 (30 fields): device and firmware IDs, boot and session IDs, monotonic sequence numbers, nullable UTC timestamps (never fabricated when unsynchronized), monotonic uptime, application and screen transitions, touch coordinates and gesture kinematics, and distinct application-level events (<span class="mono-xs">OBJECT_VIEW</span>, <span class="mono-xs">OBJECT_DELETE</span>, <span class="mono-xs">OBJECT_CREATE</span>).</p>
+        </div>
+      </section>
+
+      <section class="panel about-card">
+        <div class="panel-header"><h2 class="panel-title">4. Internal Flash (LittleFS) &amp; Hybrid Laptop Storage</h2></div>
+        <div class="about-body">
+          <p><strong>Implemented Storage:</strong> The ESP32-S3 persists append-only session files to its internal <strong>LittleFS</strong> flash partition (~1.44 MB allocated, mounted strictly with <span class="mono-xs">LittleFS.begin(false)</span> so existing evidence is never auto-formatted on mount failure, with a 32 KB safety reserve).</p>
+          <p><strong>Hybrid Secondary Copy:</strong> When connected over USB, the workstation can optionally stream, verify, and persist live copies separately in <span class="mono-xs">evidence/live_streams/</span> and reconcile them against LittleFS.</p>
+          <p><strong>Deferred Storage:</strong> The removable <strong>microSD</strong> module was attempted during hardware integration and deferred because the breadboard USB 5 V rail did not supply expected voltage; the modular <span class="mono-xs">IStorageAdapter</span> interface preserves future SD expandability.</p>
+        </div>
+      </section>
+
+      <section class="panel about-card">
+        <div class="panel-header"><h2 class="panel-title">5. Logical Evidence Acquisition</h2></div>
+        <div class="about-body">
+          <p>Acquiring sessions from the ESP32-S3 via <span class="mono-xs">VSP/1 GET</span> is a <strong>logical file acquisition</strong> of accessible JSONL session files — not a physical bit-for-bit flash memory dump.</p>
+          <p>Upon acquisition, the workstation verifies received bytes against device-reported SHA-256 hashes, saves originals read-only under <span class="mono-xs">evidence/&lt;case&gt;/&lt;ev&gt;/original/</span>, creates a hash-verified working copy, and logs actions in SQLite chain of custody.</p>
+        </div>
+      </section>
+
+      <section class="panel about-card">
+        <div class="panel-header"><h2 class="panel-title">6. Cryptographic Integrity Verification</h2></div>
+        <div class="about-body">
+          <p>Both Python and ESP32-S3 Arduino C++ serialize each event into identical canonical ASCII bytes (<span class="mono-xs">VESTIGE-EVT/1</span>) and link records via SHA-256 starting from a session genesis hash (<span class="mono-xs">VESTIGE-GENESIS/1</span>).</p>
+          <p>Hash chaining detects isolated edits, deletions, insertions, duplicates, and reordering. However, an unkeyed hash chain can be recomputed by an attacker with full write access; verifying against an <strong>independently preserved trusted reference manifest</strong> is required to detect full-file replacement or truncation.</p>
+        </div>
+      </section>
+
+      <section class="panel about-card">
+        <div class="panel-header"><h2 class="panel-title">7. Forensic Applications</h2></div>
+        <div class="about-body">
+          <p>VESTIGE supports academic teaching and research across mobile interaction timeline reconstruction, retained deletion-event analysis, touch coordinate density mapping, rule-based anomaly inspection, interactive tamper detection demonstrations, and structured forensic PDF reporting.</p>
+        </div>
+      </section>
+
+      <section class="panel about-card">
+        <div class="panel-header"><h2 class="panel-title">8. Current Limitations</h2></div>
+        <div class="about-body">
+          <ul class="mode-list" style="margin:0;">
+            <li>VESTIGE is an educational simulator, not a commercial Android/iOS forensic extraction tool.</li>
+            <li>Reconstructed screens are derived from logged state/coordinates, not real screenshots; swipe paths are linear approximations.</li>
+            <li>Deleted activity reconstructs retained deletion events; it does not recover deleted file contents from unallocated flash.</li>
+            <li>Neither hash chains nor touch heatmaps establish physical user identity, authorship, intent, or guilt.</li>
+            <li>No external RTC is installed; unsynchronized sessions retain <span class="mono-xs">utc_ms = null</span> and rely on sequence/uptime ordering.</li>
+            <li>The SQLite custody log is an educational workflow, not a legally certified immutable ledger.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="statusbar" role="status">
+    <span class="statusbar-item">VESTIGE Mobile Interaction Forensics</span>
+    <span class="statusbar-right">
+      <a href="/" style="color:var(--bar-muted);text-decoration:none;">Return to Landing Page</a>
+    </span>
+  </footer>
+</body>
+</html>
